@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NASIYA CONTROL — Telegram Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --tg-bg: #f1f5f9;
+      --tg-card: #ffffff;
+      --navy: #0f294a;
+      --navy-2: #1e3a8a;
+    }
+    body {
+      background: var(--tg-bg);
+      color: #0f172a;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .navy-bg { background: var(--navy); }
+    .tab-active { background: #0f294a; color: #ffffff; }
+    .hidden-view { display: none; }
+  </style>
+</head>
+<body class="pb-20">
+
+  <!-- Top Header -->
+  <header class="navy-bg text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-white shrink-0">NC</div>
+        <div class="min-w-0">
+          <div class="font-bold text-sm leading-tight truncate" id="headerShopName">NASIYA CONTROL</div>
+          <div class="text-[11px] text-slate-300 truncate" id="headerUserInfo">Telegram Mini App</div>
+        </div>
+      </div>
+      <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg shrink-0">
+        Chiqish
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 pt-4">
+
+    <!-- AUTH VIEW -->
+    <section id="authView" class="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">NASIYA CONTROL</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Nasiya savdo, mijozlar va to‘lovlarni nazorat qilish (MVP)</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl text-sm font-medium">
+        <button id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg bg-white text-slate-900 shadow-xs">Kirish</button>
+        <button id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-slate-600">Do‘kon ochish</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Telefon yoki Login</label>
+          <input id="loginPhone" type="text" required placeholder="+998901234567" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Parol</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <button type="submit" class="w-full navy-bg text-white font-semibold py-2.5 rounded-xl text-sm">Kirish</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Do‘kon nomi</label>
+          <input id="regShop" type="text" required placeholder="Masalan: Baraka Savdo" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Ism-familiyangiz</label>
+          <input id="regName" type="text" required placeholder="Jasur Karimov" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Telefon raqam</label>
+          <input id="regPhone" type="text" required placeholder="+998909998877" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Parol</label>
+          <input id="regPass" type="password" required placeholder="Kamida 4 belgi" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm outline-none focus:border-blue-900" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Tarif</label>
+          <select id="regPlan" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white">
+            <option value="START">START (50 mijoz, 1 sotuvchi)</option>
+            <option value="BUSINESS">BUSINESS (300 mijoz, 5 sotuvchi)</option>
+            <option value="PRO">PRO (Cheklovsiz)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 text-white font-semibold py-2.5 rounded-xl text-sm">Ro‘yxatdan o‘tish</button>
+      </form>
+
+      <!-- Demo 1-click buttons -->
+      <div class="pt-3 border-t border-slate-100 space-y-2">
+        <div class="text-[11px] font-medium text-slate-500 text-center">Tezkor Demo Kirish:</div>
+        <div class="grid grid-cols-3 gap-2 text-xs">
+          <button onclick="demoLogin('owner')" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl font-medium">Do‘kon egasi</button>
+          <button onclick="demoLogin('seller')" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl font-medium">Sotuvchi</button>
+          <button onclick="demoLogin('superadmin')" class="bg-slate-100 hover:bg-slate-200 py-2 rounded-xl font-medium">Super Admin</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP VIEW -->
+    <section id="appView" class="hidden space-y-4">
+
+      <!-- Top Navigation Pills (Desktop/Tablet) -->
+      <div class="flex gap-2 overflow-x-auto pb-1" id="navTabs">
+        <button data-tab="dashboard" onclick="openTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">Dashboard</button>
+        <button data-tab="customers" onclick="openTab('customers')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">Mijozlar</button>
+        <button data-tab="sales" onclick="openTab('sales')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">Nasiyaga savdo</button>
+        <button data-tab="payments" onclick="openTab('payments')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">To‘lovlar</button>
+        <button data-tab="reports" onclick="openTab('reports')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">Hisobot</button>
+        <button id="adminTabBtn" data-tab="admin" onclick="openTab('admin')" class="nav-btn hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 shrink-0">Do‘konlar (Admin)</button>
+      </div>
+
+      <!-- DASHBOARD -->
+      <div id="tab-dashboard" class="tab-panel space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Umumiy savdo</div>
+            <div id="kpiSales" class="text-lg font-bold text-slate-900 mt-1">0 so‘m</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Umumiy qarz</div>
+            <div id="kpiDebt" class="text-lg font-bold text-red-600 mt-1">0 so‘m</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Jami tushum</div>
+            <div id="kpiPaid" class="text-lg font-bold text-emerald-600 mt-1">0 so‘m</div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200">
+            <div class="text-xs text-slate-500">Kechikkan qarzlar</div>
+            <div id="kpiOverdue" class="text-lg font-bold text-rose-600 mt-1">0 ta</div>
+          </div>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200">
+          <div class="text-sm font-bold mb-3">Savdo va Qarz holati</div>
+          <canvas id="mainChart" height="140"></canvas>
+        </div>
+      </div>
+
+      <!-- CUSTOMERS -->
+      <div id="tab-customers" class="tab-panel hidden space-y-4">
+        <form onsubmit="addCustomer(event)" class="bg-white p-4 rounded-2xl border border-slate-200 grid sm:grid-cols-4 gap-2.5">
+          <input id="custName" type="text" required placeholder="Ism familiya" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="custPhone" type="text" required placeholder="+99890..." class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="custAddress" type="text" placeholder="Manzil" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="navy-bg text-white rounded-xl py-2 text-sm font-semibold">+ Mijoz qo‘shish</button>
+        </form>
+        <div id="customersList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- SALES -->
+      <div id="tab-sales" class="tab-panel hidden space-y-4">
+        <form onsubmit="addSale(event)" class="bg-white p-4 rounded-2xl border border-slate-200 grid sm:grid-cols-3 gap-2.5">
+          <select id="saleCustomer" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <input id="saleProduct" type="text" required placeholder="Mahsulot nomi" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="salePrice" type="number" required min="1" placeholder="Jami summa (so‘m)" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="saleDown" type="number" min="0" value="0" placeholder="Boshlang‘ich to‘lov" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <input id="saleDue" type="date" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <button type="submit" class="bg-emerald-600 text-white rounded-xl py-2 text-sm font-semibold">Nasiyaga rasmiylashtirish</button>
+        </form>
+        <div id="salesList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div id="tab-payments" class="tab-panel hidden space-y-4">
+        <form onsubmit="addPayment(event)" class="bg-white p-4 rounded-2xl border border-slate-200 grid sm:grid-cols-4 gap-2.5">
+          <select id="paySale" required class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white"></select>
+          <input id="payAmount" type="number" required min="1" placeholder="To‘lov summasi" class="border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+          <select id="payMethod" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white">
+            <option value="Naqd">Naqd pul</option>
+            <option value="Karta">Karta (Click/Payme/Uzum)</option>
+          </select>
+          <button type="submit" class="bg-emerald-600 text-white rounded-xl py-2 text-sm font-semibold">To‘lovni qabul qilish</button>
+        </form>
+        <div id="paymentsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div id="tab-reports" class="tab-panel hidden space-y-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm">Moliyaviy hisobot (CSV / Excel)</div>
+            <div class="text-xs text-slate-500">Joriy do‘kon savdo va qarz ro‘yxatini yuklab olish</div>
+          </div>
+          <button onclick="exportCSV()" class="navy-bg text-white px-4 py-2 rounded-xl text-xs font-semibold">CSV yuklab olish</button>
+        </div>
+        <div id="reportSummary" class="bg-white p-4 rounded-2xl border border-slate-200 text-sm space-y-1.5"></div>
+      </div>
+
+      <!-- SUPER ADMIN -->
+      <div id="tab-admin" class="tab-panel hidden space-y-3">
+        <div id="adminShopsList" class="space-y-2.5"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // Telegram WebApp init
+    const tg = window.Telegram && window.Telegram.WebApp;
+    let tgUser = null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tgUser = tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    }
+
+    const DB_KEY = 'nasiya_control_db_v1';
+    const SESSION_KEY = 'nasiya_control_session_v1';
+
+    function defaultDB() {
+      return {
+        shops: [
+          { id: 'shop_1', name: 'Baraka Savdo', plan: 'BUSINESS', ownerPhone: '+998901112233', active: true },
+          { id: 'shop_2', name: 'Usta Temir Markazi', plan: 'START', ownerPhone: '+998904445566', active: true }
+        ],
+        users: [
+          { id: 'u_admin', name: 'Super Admin', phone: 'admin', pass: '1234', role: 'superadmin', shopId: null },
+          { id: 'u_owner', name: 'Azizbek (Egasi)', phone: '+998901112233', pass: '1234', role: 'owner', shopId: 'shop_1' },
+          { id: 'u_seller', name: 'Sardor (Sotuvchi)', phone: '+998907778899', pass: '1234', role: 'seller', shopId: 'shop_1' }
+        ],
+        customers: [
+          { id: 'c_1', shopId: 'shop_1', name: 'Dilshod Rahimov', phone: '+998912223344', address: 'Qo‘qon sh.' },
+          { id: 'c_2', shopId: 'shop_1', name: 'Malika Toxirova', phone: '+998935556677', address: 'Beshariq t.' }
+        ],
+        sales: [
+          { id: 's_1', shopId: 'shop_1', customerId: 'c_1', product: 'Muzlatkich Artel', total: 4500000, down: 1500000, remaining: 3000000, dueDate: '2026-11-15', createdAt: '2026-10-15' },
+          { id: 's_2', shopId: 'shop_1', customerId: 'c_2', product: 'Changyutgich', total: 1200000, down: 200000, remaining: 1000000, dueDate: '2027-02-01', createdAt: '2026-12-01' }
+        ],
+        payments: [
+          { id: 'p_1', shopId: 'shop_1', saleId: 's_1', amount: 1500000, method: 'Naqd', date: '2026-10-15' }
+        ]
+      };
+    }
+
+    let db = JSON.parse(localStorage.getItem(DB_KEY) || 'null') || defaultDB();
+    let session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    let chartInstance = null;
+
+    function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
+
+    function fmtMoney(n) {
+      return Number(n || 0).toLocaleString('uz-UZ') + ' so‘m';
+    }
+
+    function switchAuthTab(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('tabLogin').className = isLogin ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-600';
+      document.getElementById('tabRegister').className = !isLogin ? 'py-2 rounded-lg bg-white text-slate-900 shadow-xs' : 'py-2 rounded-lg text-slate-600';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pass = document.getElementById('loginPass').value.trim();
+      const user = db.users.find(u => u.phone === phone && u.pass === pass);
+      if (!user) return alert('Login yoki parol noto‘g‘ri!');
+      session = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      renderApp();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const shopName = document.getElementById('regShop').value.trim();
+      const name = document.getElementById('regName').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const pass = document.getElementById('regPass').value.trim();
+      const plan = document.getElementById('regPlan').value;
+
+      const shopId = 'shop_' + Date.now();
+      db.shops.push({ id: shopId, name: shopName, plan, ownerPhone: phone, active: true });
+      const user = { id: 'u_' + Date.now(), name, phone, pass, role: 'owner', shopId };
+      db.users.push(user);
+      saveDB();
+
+      session = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      renderApp();
+    }
+
+    function demoLogin(role) {
+      const map = {
+        owner: 'u_owner',
+        seller: 'u_seller',
+        superadmin: 'u_admin'
+      };
+      session = db.users.find(u => u.id === map[role]);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      renderApp();
+    }
+
+    function logout() {
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+      renderApp();
+    }
+
+    function openTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('tab-active', btn.dataset.tab === tab);
+      });
+      refreshViews();
+    }
+
+    function renderApp() {
+      const authView = document.getElementById('authView');
+      const appView = document.getElementById('appView');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (!session) {
+        authView.classList.remove('hidden');
+        appView.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        document.getElementById('headerShopName').textContent = 'NASIYA CONTROL';
+        document.getElementById('headerUserInfo').textContent = tgUser ? `TG: ${tgUser.first_name}` : 'Telegram Mini App';
+        return;
+      }
+
+      authView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+
+      const shop = db.shops.find(s => s.id === session.shopId);
+      document.getElementById('headerShopName').textContent = shop ? shop.name : 'Super Admin Panel';
+      document.getElementById('headerUserInfo').textContent = `${session.name} (${session.role})`;
+      document.getElementById('adminTabBtn').classList.toggle('hidden', session.role !== 'superadmin');
+
+      openTab(session.role === 'superadmin' ? 'admin' : 'dashboard');
+    }
+
+    function shopCustomers() {
+      return db.customers.filter(c => c.shopId === session.shopId);
+    }
+    function shopSales() {
+      return db.sales.filter(s => s.shopId === session.shopId);
+    }
+    function shopPayments() {
+      return db.payments.filter(p => p.shopId === session.shopId);
+    }
+
+    function addCustomer(e) {
+      e.preventDefault();
+      db.customers.push({
+        id: 'c_' + Date.now(),
+        shopId: session.shopId,
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        address: document.getElementById('custAddress').value.trim()
+      });
+      saveDB();
+      e.target.reset();
+      refreshViews();
+    }
+
+    function addSale(e) {
+      e.preventDefault();
+      const customerId = document.getElementById('saleCustomer').value;
+      const product = document.getElementById('saleProduct').value.trim();
+      const total = Number(document.getElementById('salePrice').value);
+      const down = Number(document.getElementById('saleDown').value || 0);
+      const dueDate = document.getElementById('saleDue').value;
+      const remaining = Math.max(0, total - down);
+
+      const saleId = 's_' + Date.now();
+      db.sales.push({
+        id: saleId, shopId: session.shopId, customerId, product, total, down, remaining, dueDate,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      if (down > 0) {
+        db.payments.push({
+          id: 'p_' + Date.now(), shopId: session.shopId, saleId, amount: down, method: 'Naqd',
+          date: new Date().toISOString().slice(0, 10)
+        });
+      }
+      saveDB();
+      e.target.reset();
+      refreshViews();
+    }
+
+    function addPayment(e) {
+      e.preventDefault();
+      const saleId = document.getElementById('paySale').value;
+      const amount = Number(document.getElementById('payAmount').value);
+      const method = document.getElementById('payMethod').value;
+      const sale = db.sales.find(s => s.id === saleId);
+      if (!sale) return;
+
+      const actual = Math.min(amount, sale.remaining);
+      sale.remaining = Math.max(0, sale.remaining - actual);
+      db.payments.push({
+        id: 'p_' + Date.now(), shopId: session.shopId, saleId, amount: actual, method,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveDB();
+      e.target.reset();
+      refreshViews();
+    }
+
+    function refreshViews() {
+      if (!session || session.role === 'superadmin') {
+        renderAdmin();
+        return;
+      }
+
+      const custs = shopCustomers();
+      const sales = shopSales();
+      const pays = shopPayments();
+      const today = new Date().toISOString().slice(0, 10);
+
+      const totalSales = sales.reduce((a, b) => a + b.total, 0);
+      const totalDebt = sales.reduce((a, b) => a + b.remaining, 0);
+      const totalPaid = pays.reduce((a, b) => a + b.amount, 0);
+      const overdueCount = sales.filter(s => s.remaining > 0 && s.dueDate < today).length;
+
+      document.getElementById('kpiSales').textContent = fmtMoney(totalSales);
+      document.getElementById('kpiDebt').textContent = fmtMoney(totalDebt);
+      document.getElementById('kpiPaid').textContent = fmtMoney(totalPaid);
+      document.getElementById('kpiOverdue').textContent = overdueCount + ' ta';
+
+      // Chart
+      const ctx = document.getElementById('mainChart');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Savdo', 'Tushum', 'Qarz qoldig‘i'],
+          datasets: [{
+            label: 'So‘m',
+            data: [totalSales, totalPaid, totalDebt],
+            backgroundColor: ['#0f294a', '#10b981', '#ef4444'],
+            borderRadius: 8
+          }]
+        },
+        options: { plugins: { legend: { display: false } } }
+      });
+
+      // Customers list
+      document.getElementById('customersList').innerHTML = custs.map(c => {
+        const debt = sales.filter(s => s.customerId === c.id).reduce((a, b) => a + b.remaining, 0);
+        return `<div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-sm">${c.name}</div>
+            <div class="text-xs text-slate-500">${c.phone} • ${c.address || 'Manzil kiritilmagan'}</div>
+          </div>
+          <div class="text-sm font-bold ${debt > 0 ? 'text-red-600' : 'text-emerald-600'}">${fmtMoney(debt)}</div>
+        </div>`;
+      }).join('') || '<div class="text-xs text-slate-500">Hali mijoz yo‘q</div>';
+
+      // Select options
+      document.getElementById('saleCustomer').innerHTML = custs.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      // Sales list
+      document.getElementById('salesList').innerHTML = sales.map(s => {
+        const c = custs.find(x => x.id === s.customerId);
+        const isOverdue = s.remaining > 0 && s.dueDate < today;
+        return `<div class="bg-white p-3.5 rounded-2xl border ${isOverdue ? 'border-red-300' : 'border-slate-200'} flex items-center justify-between gap-2">
+          <div>
+            <div class="font-semibold text-sm">${s.product} <span class="text-xs font-normal text-slate-500">(${c ? c.name : ''})</span></div>
+            <div class="text-xs text-slate-500">Jami: ${fmtMoney(s.total)} • Muddat: ${s.dueDate}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold ${s.remaining > 0 ? 'text-red-600' : 'text-emerald-600'}">${fmtMoney(s.remaining)}</div>
+            <div class="text-[10px] ${isOverdue ? 'text-red-600 font-semibold' : 'text-slate-400'}">${isOverdue ? 'Muddati o‘tgan' : 'Qoldiq'}</div>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-xs text-slate-500">Hali nasiya savdo yo‘q</div>';
+
+      const activeSales = sales.filter(s => s.remaining > 0);
+      document.getElementById('paySale').innerHTML = activeSales.map(s => {
+        const c = custs.find(x => x.id === s.customerId);
+        return `<option value="${s.id}">${c ? c.name : ''} — ${s.product} (Qoldiq: ${s.remaining.toLocaleString('uz-UZ')})</option>`;
+      }).join('');
+
+      // Payments list
+      document.getElementById('paymentsList').innerHTML = pays.slice().reverse().map(p => {
+        return `<div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-sm text-emerald-700">+${fmtMoney(p.amount)}</div>
+            <div class="text-xs text-slate-500">${p.method} • ${p.date}</div>
+          </div>
+          <span class="text-xs bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-lg font-medium">Qabul qilindi</span>
+        </div>`;
+      }).join('') || '<div class="text-xs text-slate-500">Hali to‘lov yo‘q</div>';
+
+      // Reports
+      document.getElementById('reportSummary').innerHTML = `
+        <div>Mijozlar soni: <b>${custs.length}</b></div>
+        <div>Savdolar soni: <b>${sales.length}</b></div>
+        <div>Umumiy savdo: <b>${fmtMoney(totalSales)}</b></div>
+        <div>Jami tushum: <b class="text-emerald-600">${fmtMoney(totalPaid)}</b></div>
+        <div>Umumiy qarzdorlik: <b class="text-red-600">${fmtMoney(totalDebt)}</b></div>
+      `;
+    }
+
+    function renderAdmin() {
+      document.getElementById('adminShopsList').innerHTML = db.shops.map(s => `
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 flex items-center justify-between">
+          <div>
+            <div class="font-semibold text-sm">${s.name}</div>
+            <div class="text-xs text-slate-500">Egasi: ${s.ownerPhone} • Tarif: <b>${s.plan}</b></div>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-lg font-semibold ${s.active ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'}">
+            ${s.active ? 'Faol' : 'Bloklangan'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    function exportCSV() {
+      const sales = shopSales();
+      const custs = shopCustomers();
+      const rows = [['Mijoz', 'Mahsulot', 'Jami', 'Qoldiq', 'Muddat']];
+      sales.forEach(s => {
+        const c = custs.find(x => x.id === s.customerId);
+        rows.push([c ? c.name : '', s.product, s.total, s.remaining, s.dueDate]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'nasiya-control-hisobot.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderApp();
+  </script>
+</body>
+</html>
